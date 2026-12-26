@@ -315,6 +315,12 @@ class FreeDropWindow(Adw.ApplicationWindow):
         self.wifi_pill.add_css_class("wifi-pill")
         self.wifi_pill.set_visible(False)
         strip.append(self.wifi_pill)
+
+        self.install_svc_btn = Gtk.Button(label="Install Service", valign=Gtk.Align.CENTER)
+        self.install_svc_btn.add_css_class("suggested-action")
+        self.install_svc_btn.set_visible(False)
+        self.install_svc_btn.connect("clicked", self._on_install_service)
+        strip.append(self.install_svc_btn)
         body.append(strip)
 
         # Incoming transfer card (hidden until asked/receiving)
@@ -471,6 +477,29 @@ class FreeDropWindow(Adw.ApplicationWindow):
         Path(folder).mkdir(parents=True, exist_ok=True)
         subprocess.Popen(["xdg-open", folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+    def _appimage_installer(self) -> Path | None:
+        appdir = os.environ.get("APPDIR")
+        if not appdir:
+            return None
+        p = Path(appdir) / "usr" / "lib" / "freedrop" / "install-service.sh"
+        return p if p.exists() else None
+
+    def _on_install_service(self, _btn: Gtk.Button) -> None:
+        installer = self._appimage_installer()
+        if not installer:
+            return
+        self.install_svc_btn.set_sensitive(False)
+        self.status_label.set_text("Installing service…")
+        try:
+            subprocess.Popen(
+                ["pkexec", str(installer), os.environ.get("USER", "")],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError:
+            self.install_svc_btn.set_sensitive(True)
+            self.status_label.set_text("Could not run pkexec")
+
     def _pick_and_send(self, peer_id: str) -> None:
         peer_name = self.peers.get(peer_id, {}).get("name", "Device")
         dlg = Gtk.FileDialog(title=f"Send to {peer_name}")
@@ -542,11 +571,18 @@ class FreeDropWindow(Adw.ApplicationWindow):
             self.peers.clear()
             self._set_switch_silent(False)
             self.power_switch.set_sensitive(False)
-            self._update_status_ui("Service unavailable", "error", "")
+            self.install_svc_btn.set_visible(self._appimage_installer() is not None)
+            self.install_svc_btn.set_sensitive(True)
+            self._update_status_ui(
+                "Service not installed" if self._appimage_installer() else "Service unavailable",
+                "error",
+                "",
+            )
             self._rebuild_peers()
             return
 
         if etype == "status":
+            self.install_svc_btn.set_visible(False)
             self.power_switch.set_sensitive(True)
             self.cfg.update(ev.get("config") or {})
             self.daemon_state = ev.get("state", "off")

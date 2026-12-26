@@ -40,7 +40,32 @@ When FreeDrop is turned on:
 - **5 GHz (80 MHz)** fast mode and **2.4 GHz (20 MHz)** compatibility mode
 - **Automatic restore**: returns the card to `iwlwifi` cleanly on stop, logout, or shutdown
 
-## Tested Hardware
+## Download
+
+Prebuilt Linux releases are available on the **[Releases page](https://github.com/kaptanoguz/freedrop/releases/latest)**:
+
+- **Debian / Ubuntu / Linux Mint:** Download `freedrop_0.1.0_amd64.deb` and run:
+  ```bash
+  sudo apt install ./freedrop_0.1.0_amd64.deb
+  ```
+- **Universal Linux (AppImage):** Download `FreeDrop-0.1.0-x86_64.AppImage`, make it executable, and run:
+  ```bash
+  chmod +x FreeDrop-0.1.0-x86_64.AppImage
+  ./FreeDrop-0.1.0-x86_64.AppImage
+  ```
+  On first launch, click **Install Service** (or run `--install-service`) to set up `freedropd.service`.
+
+> **Windows:** FreeDrop targets Linux. For native AirDrop on Windows using your built-in Wi-Fi card (Intel, MediaTek, and Realtek), use **[nekodrop](https://github.com/zheznanohana/nekodrop)**.
+
+## Tested Hardware & Compatibility
+
+Check whether your Wi-Fi card and IOMMU group are supported before installing:
+
+```bash
+./scripts/check-card.sh
+```
+
+See **[COMPATIBILITY.md](COMPATIBILITY.md)** for the full Intel matrix and a side-by-side comparison with **[Owly](https://github.com/t4t5/owly)** (for MediaTek/Realtek/Atheros cards using native Linux kernel drivers).
 
 - **Intel Wi-Fi 6 AX201** (`8086:a0f0`, `QuZ-a0-hr-b0`) on Linux Mint 27 / Ubuntu base (kernel 7.0, isolated IOMMU group, `vfio-pci`)
 - **BlueZ** Bluetooth controller with `LEAdvertisingManager1` support (e.g., AX201 Bluetooth)
