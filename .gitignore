@@ -1,0 +1,12 @@
+third_party/
+build/
+dist/
+firmware/
+target/
+__pycache__/
+*.pyc
+*.log
+*.jsonl
+*.conf
+!daemon/99-freedrop-nm.conf
+.DS_Store

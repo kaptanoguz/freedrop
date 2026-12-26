@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=FreeDrop
+Comment=Native AirDrop for Linux without dropping Wi-Fi
+Exec=/usr/local/bin/freedrop
+Icon=freedrop
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;Utility;
+StartupWMClass=io.github.kaptanoguz.FreeDrop

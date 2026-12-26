@@ -1,0 +1,15 @@
+[Unit]
+Description=FreeDrop native AirDrop daemon
+After=network.target bluetooth.target NetworkManager.service
+Wants=bluetooth.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/freedrop/freedropd.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
